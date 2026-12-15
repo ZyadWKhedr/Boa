@@ -57,7 +57,7 @@ jobs:
             cp "dist/boa-${target}.exe" "${stage}/boa.exe"
             cp "dist/boa-${target}.exe" "${stage}/bo.exe"
             cp LICENSE README.md "${stage}/"
-            (cd "${stage}" && zip -q "${GITHUB_WORKSPACE}/dist/boa-${VERSION}-${target}.zip" .)
+            python3 -c "import shutil; shutil.make_archive('dist/boa-${VERSION}-${target}', 'zip', '${stage}')"
             rm -rf "${stage}"
           done
 
