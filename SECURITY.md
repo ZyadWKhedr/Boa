@@ -28,7 +28,7 @@ Compressor strictly validates all entry headers in incoming zip archives prior t
 - Compression ratio safeguards prevent memory exhaustion.
 
 ### 4. Atomic Operations
-- Compression writes to temporary hidden files (`.compressor_tmp_*.zip`) before atomically moving the finished archive to its final destination, preventing partial or corrupted files from being created on interruption.
+- Compression writes to temporary hidden files (`.boa_tmp_*.zip`) before atomically moving the finished archive to its final destination, preventing partial or corrupted files from being created on interruption.
 
 ---
 

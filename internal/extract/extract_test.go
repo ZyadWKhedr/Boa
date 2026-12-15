@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"compressor/internal/compress"
+	"compressor/internal/safety"
 	"compressor/pkg/types"
 )
 
@@ -220,5 +221,77 @@ func TestUnpackZstdMode(t *testing.T) {
 	}
 	if inspectSummary.CompressionMethod != "Zstandard" {
 		t.Errorf("Expected inspect summary CompressionMethod 'Zstandard', got %q", inspectSummary.CompressionMethod)
+	}
+}
+
+func TestDecompressionBombBlocked(t *testing.T) {
+	tempDir := t.TempDir()
+	bombZip := filepath.Join(tempDir, "bomb.zip")
+	destDir := filepath.Join(tempDir, "out")
+
+	f, err := os.Create(bombZip)
+	if err != nil {
+		t.Fatalf("failed to create zip: %v", err)
+	}
+	zw := zip.NewWriter(f)
+	w, err := zw.Create("big.txt")
+	if err != nil {
+		t.Fatalf("failed to create zip entry: %v", err)
+	}
+	_, _ = w.Write(make([]byte, 64*1024))
+	_ = zw.Close()
+	_ = f.Close()
+
+	engine := &Engine{
+		BombLimits: safety.BombLimits{
+			MaxEntries:      10,
+			MaxExtractBytes: 1024, // 1 KB cap
+			MaxRatio:        200.0,
+		},
+	}
+
+	_, err = engine.Unpack(types.UnpackOptions{
+		ArchivePath:    bombZip,
+		DestinationDir: destDir,
+		Overwrite:      true,
+	})
+	if err == nil {
+		t.Fatalf("expected decompression bomb error, got nil")
+	}
+	if !strings.Contains(err.Error(), "decompression bomb") {
+		t.Errorf("expected decompression bomb error, got: %v", err)
+	}
+}
+
+func TestVerifyArchive(t *testing.T) {
+	tempDir := t.TempDir()
+	srcDir := filepath.Join(tempDir, "src")
+	_ = os.MkdirAll(srcDir, 0o755)
+	_ = os.WriteFile(filepath.Join(srcDir, "hello.txt"), []byte("hello verify world!"), 0o644)
+
+	zipPath := filepath.Join(tempDir, "valid.zip")
+	compEngine := compress.New()
+	if _, err := compEngine.Pack(types.PackOptions{
+		SourcePaths:      []string{srcDir},
+		OutputZipPath:    zipPath,
+		CompressionLevel: 6,
+		Overwrite:        true,
+	}); err != nil {
+		t.Fatalf("Pack failed: %v", err)
+	}
+
+	engine := New()
+	res, err := engine.VerifyArchive(zipPath)
+	if err != nil {
+		t.Fatalf("VerifyArchive failed: %v", err)
+	}
+	if !res.Valid {
+		t.Errorf("expected Valid=true")
+	}
+	if len(res.SHA256) != 64 {
+		t.Errorf("expected 64-char SHA256 hex, got %q", res.SHA256)
+	}
+	if res.TotalFiles != 1 {
+		t.Errorf("expected TotalFiles=1, got %d", res.TotalFiles)
 	}
 }

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"time"
 
@@ -87,13 +88,25 @@ func RunUninstall(force bool) {
 	fmt.Println()
 
 	homeDir, _ := os.UserHomeDir()
-	candidatePaths := []string{
-		filepath.Join(homeDir, ".local", "bin", "boa"),
-		filepath.Join(homeDir, ".local", "bin", "bo"),
-		filepath.Join(homeDir, ".local", "bin", "compressor"),
-		"/usr/local/bin/boa",
-		"/usr/local/bin/bo",
-		"/usr/local/bin/compressor",
+	var candidatePaths []string
+	if runtime.GOOS == "windows" {
+		if localAppData := os.Getenv("LOCALAPPDATA"); localAppData != "" {
+			winBinDir := filepath.Join(localAppData, "Boa", "bin")
+			candidatePaths = append(candidatePaths,
+				filepath.Join(winBinDir, "boa.exe"),
+				filepath.Join(winBinDir, "bo.exe"),
+				filepath.Join(winBinDir, "compressor.exe"),
+			)
+		}
+	} else {
+		candidatePaths = append(candidatePaths,
+			filepath.Join(homeDir, ".local", "bin", "boa"),
+			filepath.Join(homeDir, ".local", "bin", "bo"),
+			filepath.Join(homeDir, ".local", "bin", "compressor"),
+			"/usr/local/bin/boa",
+			"/usr/local/bin/bo",
+			"/usr/local/bin/compressor",
+		)
 	}
 
 	if execPath, err := os.Executable(); err == nil {

@@ -87,7 +87,7 @@ func (e *Engine) Pack(opts types.PackOptions) (*types.ArchiveSummary, error) {
 	}
 
 	// Use temporary file for atomic write safety
-	tempFile, err := os.CreateTemp(outDir, ".compressor_tmp_*.zip")
+	tempFile, err := os.CreateTemp(outDir, ".boa_tmp_*.zip")
 	if err != nil {
 		return nil, fmt.Errorf("failed to create temporary archive file: %w", err)
 	}

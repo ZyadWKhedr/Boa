@@ -1,6 +1,7 @@
 package safety
 
 import (
+	"errors"
 	"os"
 	"testing"
 )
@@ -99,5 +100,35 @@ func TestMatchExclude(t *testing.T) {
 				t.Errorf("MatchExclude(%q) = %v, want %v", tt.path, got, tt.expected)
 			}
 		})
+	}
+}
+
+func TestValidateExtractLimits(t *testing.T) {
+	limits := BombLimits{
+		MaxEntries:      10,
+		MaxExtractBytes: 1024 * 1024,
+		MaxRatio:        200.0,
+	}
+
+	if err := ValidateExtractLimits(5, 500*1024, 250*1024, limits); err != nil {
+		t.Errorf("expected valid limits to pass, got %v", err)
+	}
+
+	if err := ValidateExtractLimits(11, 100, 100, limits); !errors.Is(err, ErrDecompressionBomb) {
+		t.Errorf("expected ErrDecompressionBomb for entry count, got %v", err)
+	}
+
+	if err := ValidateExtractLimits(1, 2*1024*1024, 1024*1024, limits); !errors.Is(err, ErrDecompressionBomb) {
+		t.Errorf("expected ErrDecompressionBomb for max bytes, got %v", err)
+	}
+
+	// Ratio above 200x when compressed >= 1 MiB should fail
+	if err := ValidateExtractLimits(1, 500*1024*1024, 2*1024*1024, BombLimits{MaxRatio: 200.0}); !errors.Is(err, ErrDecompressionBomb) {
+		t.Errorf("expected ErrDecompressionBomb for ratio, got %v", err)
+	}
+
+	// Small compressed payload below MinRatioCheckBytes should not trigger ratio false positive
+	if err := ValidateExtractLimits(1, 512*1024, 1024, limits); err != nil {
+		t.Errorf("expected small payload below MinRatioCheckBytes to pass, got %v", err)
 	}
 }

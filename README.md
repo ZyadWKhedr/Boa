@@ -9,7 +9,7 @@
 [![Go Version](https://img.shields.io/badge/go-1.21%2B-00ADD8?logo=go)](https://go.dev)
 [![License: MIT](https://img.shields.io/badge/License-MIT-00E599.svg)](./LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Linux%20%7C%20Windows-00C7BE)](./README.md)
-[![Security Audited](https://img.shields.io/badge/Security-ZipSlip%20Protected-brightgreen)](./SECURITY_AUDIT.md)
+[![Zip-Slip Protected](https://img.shields.io/badge/Path%20Safety-ZipSlip%20Protected-brightgreen)](./SECURITY.md)
 [![Follow on X](https://img.shields.io/badge/Follow-%40Zyadwaelll05-black?logo=x)](https://x.com/Zyadwaelll05)
 [![Connect on LinkedIn](https://img.shields.io/badge/LinkedIn-Zyad%20Wael-0A66C2?logo=linkedin)](https://www.linkedin.com/in/zyad-wael-a9035a275/)
 
@@ -17,7 +17,7 @@
 
 <br/>
 
-> Tight, fast, and interactive compression engine for your terminal. Compresses folders, extracts archives, inspects metadata, benchmarks performance, and navigates your filesystem without leaving the command line.
+> A friendly, interactive ZIP archive toolkit for your terminal. Packages folders, extracts archives safely, inspects metadata, benchmarks levels, and navigates your filesystem without leaving the command line.
 
 <br/>
 
@@ -32,7 +32,7 @@
 - **All-in-One CLI Toolkit**: Combines fast compression, safe extraction, in-place header inspection, live multi-level benchmarking, and a full terminal file explorer in a single binary.
 - **Streaming I/O Engine**: Low memory footprint during both compression and extraction with direct chunked streams.
 - **Zip-Slip & Path Security**: Built-in canonical path boundary validation that blocks directory traversals (`../../`), null-byte injections, and escaping symlinks before writing to disk.
-- **Dynamic Best Balance Benchmarking**: Automatically computes the real mathematical efficiency knee-point balancing space savings ($65\%$) against throughput ($35\%$) with side-by-side comparison charts.
+- **Weighted Efficiency Benchmarking**: Evaluates compression levels with a weighted score balancing space savings (65%) against throughput (35%) and side-by-side comparison charts.
 - **Cross-Platform Parity**: Native builds and path normalization for macOS (Apple Silicon & Intel), Linux (x86_64 & ARM), and Windows.
 
 ---
@@ -41,11 +41,14 @@
 
 Most command-line compression utilities force users to memorize arcane flags across separate tools or risk silent quality loss on mixed directories.
 
-Boa delivers a **modern, safe, media-aware terminal archive experience**:
+Boa delivers a **friendly, media-aware terminal ZIP workflow**. Unlike general-purpose CLI wrappers (such as `ouch`) that focus on wrapping many archive formats from flags, Boa centers on an interactive experience:
 - **Interactive Bubble Tea TUI**: Navigate files, configure media presets, adjust visual quality sliders, and preview estimated archive sizes in real time.
 - **Media-Aware Optimization**: Automatically compress JPEG/PNG images, transcode audio (AAC/Opus/MP3), and scale videos while keeping all source code and documents bit-for-bit identical.
 - **Educational Guide**: Understand *why* and *how* compression techniques work directly in your terminal with `bo learn`.
-- **Multi-Engine Support**: Choose between DEFLATE (default), Store (no compression), and Zstandard (`zstd`) with `-m / --method`.
+- **Multi-Method ZIP Support**: Choose between DEFLATE (default, universal compatibility), Store (no compression), and Zstandard (`zstd`, Method 93) with `-m / --method`.
+
+> [!WARNING]
+> **Zstandard-in-ZIP Compatibility**: Archives created with `-m zstd` use ZIP Method 93, which is **not supported** by Windows Explorer, macOS Archive Utility, or many older `unzip` builds. Use the default DEFLATE method when sharing `.zip` files with others.
 - **Secure by Default**: Automatically blocks Zip-Slip directory traversal attacks (`../../`) and malicious symlink escapes.
 - **Instant Benchmarking**: Compare compression speeds and ratios across levels (0 to 9) and algorithms with dynamic efficiency rankings.
 
@@ -79,38 +82,50 @@ Boa delivers a **modern, safe, media-aware terminal archive experience**:
 
 ## Quick Start
 
-Boa supports macOS (Apple Silicon & Intel), Linux (x86_64 & ARM), and Windows.
+Boa supports macOS (Apple Silicon & Intel), Linux (x86_64 & ARM), and Windows — **no Go installation required**.
 
-### Install via Script (macOS / Linux)
+### macOS & Linux (One-Line Installer)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ZyadWKhedr/Boa/main/install.sh | bash
 ```
 
-The script installs into `~/.local/bin` (or `/usr/local/bin` if run as root) and creates symlinks for `boa`, `bo`, and `compressor`.
+Installs pre-built binaries into `~/.local/bin` (or `/usr/local/bin` if run as root), verifies the SHA256 checksum, and creates `boa` and `bo` commands.
 
-### Install into a User-Owned Directory (Password-Free)
+If `~/.local/bin` is not yet in your `PATH`, add this to your `~/.zshrc` or `~/.bashrc`:
 
 ```bash
-mkdir -p "$HOME/.local/bin"
-curl -fsSL https://raw.githubusercontent.com/ZyadWKhedr/Boa/main/install.sh | bash
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-Add `export PATH="$HOME/.local/bin:$PATH"` to your `~/.zshrc` or `~/.bashrc` for new terminals.
+### Windows (PowerShell One-Line Installer)
 
-### Install via Go
-
-```bash
-go install github.com/ZyadWKhedr/Boa@latest
+```powershell
+irm https://raw.githubusercontent.com/ZyadWKhedr/Boa/main/install.ps1 | iex
 ```
+
+Installs `boa.exe` and `bo.exe` into `%LOCALAPPDATA%\Boa\bin`, verifies the SHA256 checksum, and automatically adds it to your User `PATH` (no administrator privileges required).
 
 ### Install a Specific Release Version
 
-To install a specific release version (e.g. `v0.3.3`):
-
+**macOS / Linux:**
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ZyadWKhedr/Boa/main/install.sh | bash -s -- v0.3.3
+```
+
+**Windows (PowerShell):**
+```powershell
+$env:BOA_VERSION = "v0.3.3"; irm https://raw.githubusercontent.com/ZyadWKhedr/Boa/main/install.ps1 | iex
+```
+
+### Manual Download (No Scripts)
+
+Download the pre-built binary or archive (`.tar.gz` / `.zip`) for your platform directly from [GitHub Releases](https://github.com/ZyadWKhedr/Boa/releases/latest) and place `boa` / `bo` on your `PATH`.
+
+### Install via Go (Optional)
+
+```bash
+go install github.com/ZyadWKhedr/Boa@latest
 ```
 
 ### Build from Source
@@ -158,7 +173,7 @@ Boa validates paths, enforces extraction boundaries, and asks for confirmation w
 
 - **Zip-Slip Defense**: All entry paths in incoming archives are sanitized with canonical prefix checks. Any entry containing `../`, leading slashes (`/`), or drive roots (`C:\`) is blocked with an explicit security error before disk access.
 - **Symlink Boundary Checks**: Symlinks pointing outside the extraction boundary are prevented from executing.
-- **Atomic Operations**: Compression writes to temporary files first (`.compressor_tmp_*.zip`) before atomically moving the finished archive into place.
+- **Atomic Operations**: Compression writes to temporary files first (`.boa_tmp_*.zip`) before atomically moving the finished archive into place.
 - **Same-Directory Defaults**: Compressed files are automatically saved directly in the same parent directory as the target source.
 - Review [SECURITY.md](./SECURITY.md) and [SECURITY_AUDIT.md](./SECURITY_AUDIT.md) for full threat matrix evaluations and verification benchmarks.
 
@@ -231,9 +246,9 @@ When compressing directories containing photos, music, or videos, Boa launches a
 
 ---
 
-### 2. Media Compression Engine & Safety Policies
+### 2. Media-Aware Compression & Safety Policies
 
-Boa features a content-aware compression engine designed with strict safety rules:
+Boa features content-aware media handling designed with strict safety rules:
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────┐
@@ -345,7 +360,7 @@ $ bo extract ./cmd.zip -o ./extracted --force
 
 ---
 
-### 4. Inspect (List Archive)
+### 6. List Archive (`bo list`)
 `bo list` displays a dense tabular breakdown of archive entries without extracting:
 
 ```text
@@ -373,8 +388,8 @@ FILE  -rw-r--r--      946 B   479 B    49%  2026-09-27 13:08  cmd/version.go
 
 ---
 
-### 5. Benchmark (Speed vs Ratio & Trade-offs)
-`bo bench` evaluates compression levels 0 through 9 side-by-side with real-time throughput metrics, ratio multipliers, duration, and trade-off analysis:
+### 7. Benchmark (Speed vs Ratio & Trade-offs)
+`bo bench` evaluates DEFLATE levels 0 through 9 side-by-side with throughput metrics, ratio multipliers, duration, and trade-off analysis (example below on `./internal`, a small 68 KB Go source directory; use `--runs 3` or larger folders for steadier timings):
 
 ```text
 $ bo bench ./internal
@@ -416,7 +431,7 @@ Level      Time     Size  Saved  Ratio      Speed
 #### Why Compression Levels Behave Differently
 - **Level 0 (Store)**: No LZ77 dictionary search or Huffman encoding; fastest I/O speed.
 - **Level 1 (Fastest)**: Short match search depth with eager evaluations; high throughput for streaming pipelines.
-- **Level 6 (Default)**: Balanced match evaluations providing ~95% of maximum compression with low CPU overhead.
+- **Level 6 (Default)**: Balanced match evaluation providing nearly maximum compression (~99% of Level 9's savings on this corpus) with moderate CPU overhead.
 - **Level 9 (Maximum)**: Deep chain searches with lazy match evaluation; best density for archival storage at the cost of additional CPU time.
 
 #### Advanced Benchmark Options:
@@ -432,7 +447,7 @@ bo bench ./project --keep              # Preserve generated benchmark archives o
 
 ---
 
-### 6. JSON Export
+### 8. JSON Export
 `bo list --json archive.zip` and `bo bench --json <folder>` return machine-readable output:
 
 ```json

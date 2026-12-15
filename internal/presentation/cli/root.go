@@ -37,6 +37,7 @@ with built-in Zip-Slip security defenses and interactive dashboard tools.`,
 	rootCmd.AddCommand(a.newPackCmd())
 	rootCmd.AddCommand(a.newUnpackCmd())
 	rootCmd.AddCommand(a.newListCmd())
+	rootCmd.AddCommand(a.newVerifyCmd())
 	rootCmd.AddCommand(a.newBenchCmd())
 	rootCmd.AddCommand(a.newVersionCmd())
 	rootCmd.AddCommand(a.newUninstallCmd())

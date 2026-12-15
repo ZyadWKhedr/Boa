@@ -5,6 +5,21 @@ All notable changes to **Boa** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.3.4] - 2026-12-15
+
+### Added
+- **Windows PowerShell Installer (`install.ps1`)**: One-line Windows installation (`irm ... | iex`) into `%LOCALAPPDATA%\Boa\bin` with SHA256 checksum verification and automatic User `PATH` setup—no Go required.
+- **Archive Integrity Verification (`bo verify`)**: Streams every ZIP entry to verify CRC32 checksums, path traversal safety, and decompression-bomb limits without extracting to disk, and outputs the archive SHA256 digest (with `--json` support).
+- **Decompression-Bomb Protection**: Enforces safe limits on entry count (100,000), total extracted size (20 GiB), and expansion ratio (200x for payloads >= 1 MiB) during both extraction and verification, including stream-level byte caps against spoofed headers.
+- **Release Archives**: GitHub Releases now include `.tar.gz` (macOS/Linux) and `.zip` (Windows) bundles alongside raw binaries and `checksums.txt`.
+
+### Changed
+- **Hardened `install.sh`**: Fixed version-pinning (`bash -s -- vX.Y.Z`), added SHA256 checksum verification, and removed the hidden Go compiler fallback.
+- **Naming & Branding Cleanup**: Renamed temp staging files from `.compressor_tmp_*.zip` to `.boa_tmp_*.zip`, trimmed installed binaries to `boa` and `bo`, updated Windows `bo uninstall` paths, and added a Zstandard-in-ZIP (Method 93) compatibility warning in `README.md`.
+- **CI & Release Workflows**: Updated `actions/setup-go` to `go-version-file: go.mod`.
+
+---
+
 ## [v0.3.3] - 2026-10-06
 
 ### Added

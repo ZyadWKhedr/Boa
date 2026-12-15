@@ -17,7 +17,54 @@ var (
 
 	// ErrSymlinkEscape is returned when a symlink points outside the destination root.
 	ErrSymlinkEscape = errors.New("security violation: symlink points outside destination boundary")
+
+	// ErrDecompressionBomb is returned when an archive exceeds safe extraction limits.
+	ErrDecompressionBomb = errors.New("security violation: decompression bomb limit exceeded")
 )
+
+const (
+	// DefaultMaxEntries caps the number of entries extracted from a single archive.
+	DefaultMaxEntries = 100000
+	// DefaultMaxExtractBytes caps total uncompressed bytes extracted (20 GiB).
+	DefaultMaxExtractBytes int64 = 20 * 1024 * 1024 * 1024
+	// DefaultMaxRatio caps expansion ratio for compressed payloads above MinRatioCheckBytes.
+	DefaultMaxRatio = 200.0
+	// MinRatioCheckBytes avoids false positives on small highly-compressible text/zero files.
+	MinRatioCheckBytes uint64 = 1024 * 1024
+)
+
+// BombLimits configures decompression-bomb thresholds.
+type BombLimits struct {
+	MaxEntries      int
+	MaxExtractBytes int64
+	MaxRatio        float64
+}
+
+// DefaultBombLimits returns the default safe extraction thresholds.
+func DefaultBombLimits() BombLimits {
+	return BombLimits{
+		MaxEntries:      DefaultMaxEntries,
+		MaxExtractBytes: DefaultMaxExtractBytes,
+		MaxRatio:        DefaultMaxRatio,
+	}
+}
+
+// ValidateExtractLimits checks entry count, total uncompressed size, and expansion ratio.
+func ValidateExtractLimits(entryCount int, totalUncompressed, totalCompressed uint64, limits BombLimits) error {
+	if limits.MaxEntries > 0 && entryCount > limits.MaxEntries {
+		return fmt.Errorf("%w: entry count %d exceeds limit of %d", ErrDecompressionBomb, entryCount, limits.MaxEntries)
+	}
+	if limits.MaxExtractBytes > 0 && totalUncompressed > uint64(limits.MaxExtractBytes) {
+		return fmt.Errorf("%w: uncompressed size %d bytes exceeds limit of %d bytes", ErrDecompressionBomb, totalUncompressed, limits.MaxExtractBytes)
+	}
+	if limits.MaxRatio > 0 && totalCompressed >= MinRatioCheckBytes {
+		ratio := float64(totalUncompressed) / float64(totalCompressed)
+		if ratio > limits.MaxRatio {
+			return fmt.Errorf("%w: compression ratio %.1fx exceeds limit of %.1fx", ErrDecompressionBomb, ratio, limits.MaxRatio)
+		}
+	}
+	return nil
+}
 
 // ValidateDestinationPath checks that joining targetName with destDir does not escape destDir (Zip-Slip defense).
 // It returns the clean, absolute destination path on success.

@@ -19,7 +19,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.22'
+          go-version-file: go.mod
 
       - name: Build Matrix
         run: |
@@ -40,6 +40,26 @@ jobs:
           # Windows
           GOOS=windows GOARCH=amd64 go build -ldflags "$LDFLAGS" -o dist/boa-windows-amd64.exe main.go
           GOOS=windows GOARCH=arm64 go build -ldflags "$LDFLAGS" -o dist/boa-windows-arm64.exe main.go
+
+          # Package archives for manual downloads
+          for target in darwin-arm64 darwin-amd64 linux-amd64 linux-arm64; do
+            stage=$(mktemp -d)
+            cp "dist/boa-${target}" "${stage}/boa"
+            chmod +x "${stage}/boa"
+            ln -s boa "${stage}/bo"
+            cp LICENSE README.md "${stage}/"
+            tar -czf "dist/boa-${VERSION}-${target}.tar.gz" -C "${stage}" .
+            rm -rf "${stage}"
+          done
+
+          for target in windows-amd64 windows-arm64; do
+            stage=$(mktemp -d)
+            cp "dist/boa-${target}.exe" "${stage}/boa.exe"
+            cp "dist/boa-${target}.exe" "${stage}/bo.exe"
+            cp LICENSE README.md "${stage}/"
+            (cd "${stage}" && zip -q "${GITHUB_WORKSPACE}/dist/boa-${VERSION}-${target}.zip" .)
+            rm -rf "${stage}"
+          done
 
           cd dist
           sha256sum * > checksums.txt
